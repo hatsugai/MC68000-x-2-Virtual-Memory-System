@@ -1,0 +1,31 @@
+CHIP	M68K_VM_CONTROLLER	GAL22V10
+
+;1]   [2]   [3]   [4]   [5]   [6]   [7]   [8]   [9]   [10]  [11]  [12]
+CLK   RES   NPGF  NAS1  NSW   NBG0  NAS0  NUDS  NLDS  RW    SELG  GND
+
+;13]  [14]  [15]  [16]  [17]  [18]  [19]  [20]  [21]  [22]  [23]  [24]
+-     NSELG -     NLWR  NUWR  NLRD  NURD  CWR   BR0   BERR1 HLT1  VCC
+
+
+EQUATIONS
+
+/HLT1 :=  HLT1 * /BERR1 *  BR0 * /CWR    * /NBG0 * NAS0
+       + /HLT1 * /BERR1 *  BR0 * /CWR
+
+BERR1 := /HLT1 * /BERR1 *  BR0 *  CWR
+       +  HLT1 *  BERR1 *  BR0 * /CWR    * /NAS1
+
+/BR0  :=  HLT1 *  BERR1 *  BR0 * /CWR    * NAS1
+       +  HLT1 * /BERR1 * /BR0 * /CWR    * NSW
+       +  HLT1 * /BERR1 * /BR0 * /CWR    * NLDS
+
+CWR   := /HLT1 * /BERR1 *  BR0 * /CWR    * /NPGF
+
+ASYNC.RESET = RES
+
+/NURD = /NUDS * RW
+/NLRD = /NLDS * RW
+/NUWR = /NUDS * /RW
+/NLWR = /NLDS * /RW
+
+NSELG = /SELG

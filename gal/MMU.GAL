@@ -1,0 +1,65 @@
+;; TransRAM.OE = RAM.CS * AS + TransRAM.CS * AS * RW + AccessRAM.CS * AS
+;; TransRAM.WE = TransRAM.CS * LDS * /RW + C.WR
+;; TransGate.G = TransRAM.CS * LDS
+;; DTACK = RAM.CS * QA * /FAULT + /RAM.CS * AS
+;; BERR = RAM.CS * QA * FAULT
+;; AccessRAM.OE = RAM.CS * AS * /QA + AccessRAM.CS * AS * RW
+;; AccessRAM.WE = RAM.CS * QB + AccessRAM.CS * LDS * /RW
+;; AccessGate.G = AccessRAM.CS * LDS
+;; UpdateGate.G = RAM.CS * QB
+
+;; 1 AS#
+;; 2 LDS#
+;; 3 RW
+;; 4 RAM.CS (A23)
+;; 5 TransRAM.CS#
+;; 6 AccessRAM.CS#
+;; 7 FAULT#
+;; 8 QA
+;; 9 QB
+;; 10 C.WR
+;; 11 -
+;; 12 GND
+
+;; 24 Vcc
+;; 23 TransRAM.OE#
+;; 22 TransRAM.WE#
+;; 21 TransGate.G#
+;; 20 AccessRAM.OE#
+;; 19 AccessRAM.WE#
+;; 18 AccessGate.G#
+;; 17 DTACK1#
+;; 16 PGF#
+;; 15 Upd245.OE#
+;; 14 -
+;; 13 -
+
+CHIP	M68K_MMU_DECODER	GAL22V10
+
+;1]   [2]   [3]   [4]   [5]   [6]   [7]   [8]   [9]   [10]  [11]  [12]
+NAS   NLDS  RW    A23   NTRCS NACCS NFLT  QA    QB    CWR   -     GND
+
+;13]  [14]  [15]  [16]  [17]  [18]  [19]  [20]  [21]  [22]  [23]  [24]
+-     -     NUPOE NPGF  NDTAK NACG  NACWE NACOE NTRG  NTRWE NTROE VCC
+
+
+EQUATIONS
+
+;; TransRAM.OE = RAM.CS * AS + TransRAM.CS * AS * RW + AccessRAM.CS * AS
+/NTROE = A23 * /NAS + /NTRCS * /NAS * RW + /NACCS * /NAS
+;; TransRAM.WE = TransRAM.CS * LDS * /RW + C.WR
+/NTRWE = /NTRCS * /NLDS * /RW + CWR
+;; TransGate.G = TransRAM.CS * LDS
+/NTRG = /NTRCS * /NLDS
+;; AccessRAM.OE = RAM.CS * AS * /QA + AccessRAM.CS * AS * RW
+/NACOE = A23 * /NAS * /QA + /NACCS * /NAS * RW
+;; AccessRAM.WE = RAM.CS * QB + AccessRAM.CS * LDS * /RW
+/NACWE = A23 * QB + /NACCS * /NLDS * /RW
+;; AccessGate.G = AccessRAM.CS * LDS
+/NACG = /NACCS * /NLDS
+;; DTACK = RAM.CS * QA * /FAULT + /RAM.CS * AS
+/NDTAK = A23 * QA * NFLT + /A23 * /NAS
+;; BERR = RAM.CS * QA * FAULT
+/NPGF = A23 * QA * /NFLT
+;; UpdateGate.G = RAM.CS * QB
+/NUPOE = A23 * QB
